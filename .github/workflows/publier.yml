@@ -34,12 +34,17 @@ jobs:
         continue-on-error: true
         run: npm run verify -- --ecrire
 
-      - name: Garder les images déjà téléchargées
+      # Les images des œuvres sont dans le dépôt (src/assets/oeuvres) : Wikimédia refuse
+      # souvent les téléchargements faits depuis les serveurs de GitHub (statut 429).
+
+      # Versions AVIF et WebP déjà calculées par Astro : sans ce cache, chaque publication
+      # (y compris celle de chaque nuit) réencoderait toutes les images, de plus en plus longtemps.
+      - name: Garder les images déjà encodées
         uses: actions/cache@v4
         with:
-          path: src/assets/oeuvres
-          key: images-${{ hashFiles('src/content/oeuvres/*.md') }}
-          restore-keys: images-
+          path: node_modules/.astro/assets
+          key: images-encodees-${{ hashFiles('src/content/oeuvres/*.md', 'src/components/*.astro') }}
+          restore-keys: images-encodees-
 
       - name: Construire
         run: npm run build
