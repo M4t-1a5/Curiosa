@@ -54,6 +54,22 @@ function controlerStructure(fiche) {
   return p;
 }
 
+// Wikimédia refuse souvent (429) les requêtes venues des serveurs de GitHub. Dans la CI, on ne
+// redemande donc pas une image déjà versionnée : son adresse a répondu 200 au téléchargement
+// (elle est notée dans origines.json) et n'apparaît pas sur le site. En local, tout est vérifié.
+const DOSSIER_IMAGES = 'src/assets/oeuvres';
+let origines = {};
+try {
+  origines = JSON.parse(fs.readFileSync(path.join(DOSSIER_IMAGES, 'origines.json'), 'utf8'));
+} catch {}
+const imageVersionnee = (fiche, url) =>
+  origines[fiche.id] === url && fs.existsSync(path.join(DOSSIER_IMAGES, `${fiche.id}.jpg`));
+const liensAVerifier = (fiche) =>
+  liensDe(fiche).filter(
+    ({ url, role }) =>
+      domaineAutorise(url) && !(process.env.GITHUB_ACTIONS && role === 'image' && imageVersionnee(fiche, url)),
+  );
+
 const fiches = [];
 let problemes = 0;
 for (const fichier of fichiers) {
@@ -75,14 +91,14 @@ for (const [date, ids] of parDate) if (ids.length > 1) console.warn(`⚠ ${ids.l
 
 let resultats = {};
 if (!sansReseau) {
-  const urls = fiches.flatMap(({ fiche }) => liensDe(fiche).map((l) => l.url)).filter(domaineAutorise);
+  const urls = fiches.flatMap(({ fiche }) => liensAVerifier(fiche).map((l) => l.url));
   console.log(`Vérification de ${new Set(urls).size} liens…`);
   resultats = await verifierTous(urls);
 }
 
 const lignesRapport = [];
 for (const { fiche, structure } of fiches) {
-  const liensEnEchec = sansReseau ? [] : liensDe(fiche).filter((l) => domaineAutorise(l.url) && !resultats[l.url]?.ok);
+  const liensEnEchec = sansReseau ? [] : liensAVerifier(fiche).filter((l) => !resultats[l.url]?.ok);
   const ok = structure.length === 0 && liensEnEchec.length === 0;
   console.log(`${ok ? '✔' : '✘'} ${fiche.id}`);
   for (const p of structure) {
