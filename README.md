@@ -4,7 +4,7 @@ Une œuvre par jour pour s'enrichir l'esprit : un livre, un tableau, un article 
 
 Site : <https://m4t-1a5.github.io/Curiosa/>
 
-Une page, une œuvre, exposée en grand. Pas de publicité, pas de compte, pas de mesure d'audience, pas de JavaScript (les effets sont en CSS). Chaque lien mène à une ressource **gratuite, légale et vérifiée** (statut HTTP 200).
+Une page, une œuvre, exposée en grand. Pas de publicité, pas de compte, pas de mesure d'audience, presque pas de JavaScript (les effets sont en CSS ; un seul petit script permet la lecture hors ligne). Chaque lien mène à une ressource **gratuite, légale et vérifiée** (statut HTTP 200).
 
 ## Démarrer
 
@@ -127,7 +127,7 @@ Vérifie tout le catalogue : structure de chaque fiche, domaines autorisés, et 
 
 Certains sites refusent les vérificateurs automatiques, même quand la page fonctionne dans un navigateur : l'Art Institute of Chicago et Gallica (403), le Metropolitan Museum (429), Project Gutenberg depuis les serveurs de GitHub (503). Leurs liens ne peuvent donc pas être publiés ; utilisez à la place Wikimedia Commons, Wikisource ou Internet Archive, qui hébergent souvent les mêmes œuvres.
 
-Sur GitHub, cette vérification tourne **avant chaque mise en ligne et chaque nuit**. Un lien qui ne répond plus est masqué ; une fiche dont la ressource principale ne répond plus est retirée jusqu'à sa correction. GitHub vous prévient alors par e-mail, et le résumé du travail liste les liens à corriger.
+Sur GitHub, cette vérification tourne **avant chaque mise en ligne et chaque nuit**. Les adresses des images déjà versionnées n'y sont pas redemandées, car Wikimédia refuse souvent les serveurs de GitHub (429) ; `npm run verify` les vérifie en local. Un lien qui ne répond plus est masqué ; une fiche dont la ressource principale ne répond plus est retirée jusqu'à sa correction. GitHub vous prévient alors par e-mail, et le résumé du travail liste les liens à corriger.
 
 ## Mise en ligne
 
@@ -137,6 +137,15 @@ Le workflow `.github/workflows/publier.yml` vérifie les liens, construit le sit
 - **Nom de domaine personnel** : définir les variables `CURIOSA_SITE` (ex. `https://curiosa.fr`) et `CURIOSA_BASE=/` dans le workflow, et configurer le domaine dans *Settings → Pages*.
 - GitHub met en pause les tâches planifiées d'un dépôt public sans activité depuis 60 jours. Si l'œuvre du jour ne change plus, relancez le workflow depuis l'onglet *Actions* (ou ajoutez une fiche).
 
+## Sur le téléphone et hors ligne
+
+Curiosa s'utilise partout depuis son adresse publique. Après une première visite avec une connexion, le site entier reste lisible **sans internet** : toutes les pages, les polices et une version de chaque image sont gardées par le navigateur (environ 300 Ko par œuvre illustrée, 1400 px de large). Les autres tailles d'image s'ajoutent au fil de la lecture. À la visite suivante avec une connexion, la copie se met à jour toute seule (nouvelle œuvre du jour comprise).
+
+- **L'installer comme une application** : sur iPhone, Safari → bouton Partager → *Sur l'écran d'accueil* ; sur Android, Chrome → menu → *Installer l'application* ; sur ordinateur, Chrome ou Edge → icône d'installation dans la barre d'adresse.
+- **Fonctionnement** : `src/integrations/hors-ligne.mjs` écrit `sw.js` (le *service worker*, à partir de `src/integrations/sw.modele.js`) et `manifest.webmanifest` à la fin de chaque `npm run build`. Rien à faire en ajoutant une fiche.
+- Les liens vers les ressources (Wikisource, musées…) restent sur leurs sites : ils demandent une connexion.
+- En `npm run dev`, le mode hors ligne est désactivé. Pour l'essayer en local : `npm run build`, puis `npm run preview`.
+
 ## Organisation du code
 
 ```
@@ -145,8 +154,10 @@ src/content.config.ts  le schéma d'une fiche (champs obligatoires)
 src/data/              types d'œuvres et liste blanche des sources
 src/pages/             accueil, /oeuvre/<fiche>/, /archives/<type>/, à propos, RSS
 src/components/        Fiche.astro (une fiche), Archives.astro (la galerie), Vignette.astro
+src/integrations/       mode hors ligne (service worker et manifeste)
 src/lib/               date du jour, fiches publiées, typographie française
 src/styles/global.css  toute la mise en page (clair et sombre automatiques)
+public/                favicon et icônes de l'application
 scripts/               verify, generate, publier, chercher, images, proposer-images
 drafts/                brouillons à relire (jamais publiés)
 ```

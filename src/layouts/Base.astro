@@ -48,7 +48,17 @@ const courant = (nom: string) => (page === nom ? 'page' : undefined);
       </>
     )}
     <link rel="icon" href={chemin('favicon.svg')} type="image/svg+xml" />
+    <link rel="manifest" href={chemin('manifest.webmanifest')} />
+    <link rel="apple-touch-icon" href={chemin('apple-touch-icon.png')} />
+    <meta name="apple-mobile-web-app-title" content="Curiosa" />
     <link rel="alternate" type="application/rss+xml" title="Curiosa" href={chemin('rss.xml')} />
+    {import.meta.env.PROD && (
+      // Seul JavaScript du site : garde une copie des pages pour les lire sans connexion.
+      // Le site fonctionne de la même façon sans lui.
+      <script is:inline define:vars={{ sw: chemin('sw.js') }}>
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register(sw);
+      </script>
+    )}
   </head>
   <body data-type={type} class:list={{ 'avec-scene': scene }} style={scene ? `--scene: ${scene}` : undefined}>
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
